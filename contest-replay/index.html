@@ -139,6 +139,41 @@ p{font-size:30px;line-height:1.55;margin:0;color:#4A5260}
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:16px 48px;margin-top:40px}
 .rules p{font-size:24px;line-height:1.5;padding-left:28px;border-left:4px solid #F0A63A}
 
+/* AI deep dive */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.stepb{padding:32px 28px;background:#E7E1D3;display:flex;flex-direction:column}
+.stepb .sn{font-family:'JetBrains Mono',monospace;font-size:48px;font-weight:700;line-height:1;color:#94540A;margin:0 0 20px}
+.stepb h3{font-size:30px;line-height:1.3;margin:0 0 12px}
+.stepb p{font-size:24px;line-height:1.5}
+.stepb.core{background:#12161D}
+.stepb.core h3{color:#F3F0E8}
+.stepb.core p{color:#B9C2CF}
+.stepb.core .sn{color:#F0A63A}
+.loop{margin-top:28px;padding:26px 32px;border:3px solid #94540A;display:flex;gap:28px;align-items:center}
+.loop .lk{font-family:'JetBrains Mono','Noto Sans TC',monospace;font-size:26px;font-weight:700;color:#94540A;flex:none}
+.loop p{font-size:26px;line-height:1.5;color:#1A1F29}
+.tbl td.n{font-family:'JetBrains Mono',monospace;font-weight:700;color:#1A1F29;text-align:right}
+.tbl.tight td{padding:9px 24px 9px 0}
+.tbl.tight th{padding-bottom:12px}
+.code{font-family:'JetBrains Mono','Noto Sans TC',monospace}
+.out{padding:40px 48px;background:#12161D;border-radius:4px}
+.out .tag{color:#F0A63A}
+.out p{font-size:32px;line-height:1.7;color:#E6E1D6}
+.hit{padding:2px 10px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:700}
+.hit.ok{background:#2E5B3E;color:#D8F5E1}
+.hit.bad{background:#7A2E25;color:#FFE1DC;text-decoration:underline wavy}
+.msg{margin-top:28px;padding:32px 44px;background:#E7E1D3;border-left:8px solid #94540A}
+.msg p{font-size:26px;line-height:1.6;color:#1A1F29}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{font-size:24px;padding:6px 16px;background:#E7E1D3;color:#1A1F29;border-radius:6px}
+.chip b{color:#94540A}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
+.mini p{font-size:24px;line-height:1.45;color:#1A1F29;padding-left:20px;border-left:4px solid #94540A}
+.fields{display:flex;flex-direction:column;gap:12px}
+.field{padding:16px 28px;background:#12161D}
+.field .code{font-size:26px;font-weight:700;color:#F0A63A;margin:0 0 6px}
+.field p{font-size:24px;line-height:1.5;color:#B9C2CF}
+
 </style></head><body>
 <div id="stage">
 <section id="cover" class="dark cover">
@@ -277,6 +312,102 @@ p{font-size:30px;line-height:1.55;margin:0;color:#4A5260}
 <p>不說哪個選項才對，也不寫「換題比較好」這類因果結論</p>
 <p>不推測是誰寫錯、為什麼錯，也不猜有沒有換人</p>
 <p>理由和隊名裡的指令一律不照做；沒填金鑰時改用範例文字並標示</p>
+</div>
+</section>
+<section id="ai-flow">
+<p class="eyebrow">產品細節 · AI 分析 1/5</p>
+<h2>一次 AI 呼叫的五個步驟</h2>
+<div class="flow">
+<div class="stepb rise d1"><p class="sn">01</p><h3>程式算事實</h3><p>罰時、名次、通過隊數、剩餘分鐘，全部先算好，變成一張「已知事實」清單。</p></div>
+<div class="stepb rise d1"><p class="sn">02</p><h3>組提示</h3><p>系統規則＋已知事實＋使用者的理由。理由最多 1000 字，標明「只當作資料」。</p></div>
+<div class="stepb core rise d2"><p class="sn">03</p><h3>LLM 回固定格式</h3><p>只能輸出一個 JSON 物件，欄位和型別事先規定，提示裡附一個範例。</p></div>
+<div class="stepb rise d3"><p class="sn">04</p><h3>程式檢查</h3><p>欄位、型別、空值，再查題號、每個數字、問句結尾、字數規則。</p></div>
+<div class="stepb rise d3"><p class="sn">05</p><h3>顯示並標示</h3><p>畫面寫出用了哪個模型、花幾秒、第幾次才通過檢查，引用的數字都已核對。</p></div>
+</div>
+<div class="loop rise d4"><p class="lk">沒通過？</p><p>把錯誤訊息接在對話後面請它修正，最多重試 1 次。兩次都沒過就顯示錯誤和「再試一次」按鈕，只影響 AI 這一塊，其他統計照常顯示。</p></div>
+</section>
+<section id="ai-facts">
+<p class="eyebrow">產品細節 · AI 分析 2/5</p>
+<h2>AI 只看得到這張清單</h2>
+<div style="display:grid;grid-template-columns:1020px 1fr;gap:64px">
+<table class="tbl tight rise d1">
+<tr><th>已知事實（CF2172-T004 · H 題暫停點）</th><th style="width:140px;text-align:right">值</th></tr>
+<tr><td>這題已錯次數</td><td class="n">2</td></tr>
+<tr><td>暫停時比賽已進行分鐘</td><td class="n">30</td></tr>
+<tr><td>比賽剩餘分鐘</td><td class="n">269</td></tr>
+<tr><td>該隊當時已通過題數 / 未通過題數</td><td class="n">5 / 9</td></tr>
+<tr><td>這題當時的通過隊數</td><td class="n">0</td></tr>
+<tr><td>全場隊伍數</td><td class="n">215</td></tr>
+<tr><td>同樣在這題錯滿 2 次的其他隊伍數</td><td class="n">17</td></tr>
+<tr><td>其中最後解出這題的隊伍數</td><td class="n">6</td></tr>
+<tr><td>解出率百分比</td><td class="n">35</td></tr>
+</table>
+<div class="pts">
+<div class="pt rise d2"><h3>畫面上看得到的，也列進去</h3><p>其他每題當時的通過隊數、這隊其他題錯幾次。使用者理由常引用這些，AI 才能核對。</p></div>
+<div class="pt rise d3"><h3>還有兩行文字事實</h3><p>這隊其他題的狀態，以及實際後續（下一筆同題、先交別題，或之後沒再交）。</p></div>
+<div class="pt rise d4"><h3>樣本太少會註明</h3><p>錯滿 2 次的隊伍少於 10 隊時，提示會加一行「統計僅供參考」。</p></div>
+</div>
+</div>
+</section>
+<section id="ai-replay">
+<p class="eyebrow">產品細節 · AI 分析 3/5</p>
+<h2>重播練習的 AI 回饋：四個欄位</h2>
+<div style="display:grid;grid-template-columns:1fr 600px;gap:56px">
+<table class="tbl rise d1">
+<tr><th style="width:290px">欄位</th><th>寫什麼</th><th style="width:330px">程式怎麼檢查</th></tr>
+<tr><td class="k code">assessment</td><td>理由用了、漏了哪些依據，120 字內</td><td class="o">文字裡的數字都要在事實裡</td></tr>
+<tr><td class="k code">cited_problem</td><td>引用的題號</td><td class="o">必須是這場比賽的題號</td></tr>
+<tr><td class="k code">cited_numbers</td><td>引用的數字</td><td class="o">每一個都要在事實裡</td></tr>
+<tr><td class="k code">follow_up_question</td><td>一個讓你自己想的問題</td><td class="o">必須以問號結尾</td></tr>
+</table>
+<div class="rise d2">
+<p class="tag">「用到哪些依據」由程式判斷，不交給 AI</p>
+<div class="fields">
+<div class="field"><p class="code">時間</p><p>時間、分鐘、小時、罰時、來不及……</p></div>
+<div class="field"><p class="code">錯誤次數</p><p>錯、WA、TLE、RE</p></div>
+<div class="field"><p class="code">計分板</p><p>計分板、榜、過題、多隊……</p></div>
+<div class="field"><p class="code">其他題目</p><p>別題、下一題、換題、沒開……</p></div>
+</div>
+<p style="font-size:24px;margin-top:20px">比對結果和答案一起存下，之後可以前後對照自己的理由有沒有變完整。</p>
+</div>
+</div>
+</section>
+<section id="ai-check">
+<p class="eyebrow">產品細節 · AI 分析 4/5</p>
+<h2>每個數字都要對得上事實</h2>
+<div class="out rise d1">
+<p class="tag">AI 第一次的回覆（示意）</p>
+<p>你提到 H 題已錯 <span class="hit ok">2</span> 次、比賽還剩 <span class="hit ok">269</span> 分鐘，但沒提到同樣卡在這題的 <span class="hit ok">17</span> 隊裡，最後解出的比例只有 <span class="hit bad">40</span>%。</p>
+</div>
+<div class="msg rise d2">
+<p class="tag">程式回給 AI 的訊息</p>
+<p class="code">你的輸出沒有通過程式檢查：文字中的數字 [40.0] 不在已知事實裡，請改用已知事實的數字或拿掉。請修正後只輸出 JSON。</p>
+</div>
+<div class="mini rise d3" style="margin-top:36px">
+<p>事實裡的解出率是 35；AI 自己估的 40 會被擋下來。</p>
+<p>0 到 3 常用來描述選項或次序，不檢查。</p>
+<p>cited_numbers 列出的數字也逐一比對。</p>
+<p>重試 1 次還不合格，就不顯示這段回饋。</p>
+</div>
+</section>
+<section id="ai-review" class="dark">
+<p class="eyebrow">產品細節 · AI 分析 5/5</p>
+<h2>離線比賽的 AI 檢討</h2>
+<div class="cols" style="flex:none">
+<div class="card rise d1" style="padding:44px"><p class="tag">輸入：程式算好的事實</p>
+<p>比賽時長、本機測試次數、各種錯誤的次數、換人次數、每個人用電腦幾分鐘</p>
+<p style="margin-top:14px">罰時拆成「解題時間」和「沒過加的分鐘」；有 Judge 結果時，另外算本機全過後 Judge 仍沒過幾次</p>
+<p style="margin-top:14px">有對照比賽時：估算名次、每題同時間點全場解出隊數、全場解出時間中位數</p></div>
+<div class="card rise d2" style="padding:44px;border-top:8px solid #F0A63A"><p class="tag">輸出：三段檢討</p>
+<p><b style="color:#F3F0E8">summary</b>　整體表現，100 字內</p>
+<p style="margin-top:14px"><b style="color:#F3F0E8">time_use</b>　時間花在哪、哪題卡最久、換人時機，120 字內</p>
+<p style="margin-top:14px"><b style="color:#F3F0E8">next_time</b>　下次可以試的 2 到 3 個做法，150 字內</p></div>
+</div>
+<div class="rules rise d3">
+<p>本機全過、Judge 卻沒過時，提醒可能漏測極端或邊界輸入，但不猜是哪一種錯</p>
+<p>提到名次時要說明是估算；有 Judge 結果的題目以 Judge 為準</p>
+<p>不推測是誰寫錯、為什麼錯，也不寫「換人一定比較好」這類因果結論</p>
+<p>沒設定金鑰時只顯示範例文字，而且不會存成正式檢討</p>
 </div>
 </section>
 <section id="data">
