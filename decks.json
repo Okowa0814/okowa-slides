@@ -7,6 +7,15 @@
         "date": "2026-12-12"
     },
     {
+        "name": "esp32",
+        "title": "認識 ESP32：用 Arduino 線上 IDE 上傳 Blink",
+        "sub": "電資社進階班",
+        "tags": [
+            "電資社進階班"
+        ],
+        "date": "2026-12-18"
+    },
+    {
         "name": "fscs-1st",
         "title": "鳳中電資 第一節社課",
         "sub": "",
